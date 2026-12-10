@@ -105,6 +105,7 @@ hr.div{border:none;height:1px;background:var(--line);margin:0 max(16px,env(safe-
 .b-best{background:var(--mint);color:var(--accent)}
 .b-pend{background:var(--gold-bg);color:var(--gold)}
 .b-note{background:var(--line);color:var(--muted)}
+.b-gpu{background:#ede9fe;color:#7c3aed}
 
 /* HEATMAP */
 .heatmap-wrap{overflow-x:auto}
@@ -197,7 +198,7 @@ hr.div{border:none;height:1px;background:var(--line);margin:0 max(16px,env(safe-
 <section class="section reveal" id="s1">
   <p class="sec-label">01 · 情感引擎</p>
   <h2 class="sec-title">五种方法对比</h2>
-  <p class="sec-desc">五折交叉验证（583 条预标注，分层，种子 42）。基准模型 TF-IDF+LR 以字符 n-gram 训练，对比词典法、SnowNLP 及 ASAP 大众点评数据迁移版本。BERT 两项需 GPU 环境，结果待补。</p>
+  <p class="sec-desc">五折交叉验证（1500 条人工标注，5 品牌 × 300 条，分层，种子 42）。选用 TF-IDF+LR（F1 0.623±0.031）：fold 间稳定性优于 BERT（F1 0.654±0.045，波动区间 0.61–0.74），且推论无需 GPU，速度更快。ASAP 大众点评数据加入后 F1 反降（0.623→0.576），餐饮与奶茶场景差异大。</p>
   <div class="card">
     <table class="bench-t" id="bench-t"></table>
   </div>
@@ -277,7 +278,7 @@ hr.div{border:none;height:1px;background:var(--line);margin:0 max(16px,env(safe-
     <div class="heatmap-wrap"><table class="heatmap-t" id="heat-t"></table></div>
     <div class="note-box" style="margin-top:14px">
       <span class="note-ic">⚠</span>
-      <div>“↑”“↓”标出与行业均值偏差 &gt; 0.1 的格子；* 号方面为词典法覆盖，尚无标注评估。</div>
+      <div>"↑""↓"标出与行业均值偏差 &gt; 0.1 的格子；* 号方面为词典法覆盖，尚无标注评估。</div>
     </div>
   </div>
 </section>
@@ -290,7 +291,7 @@ hr.div{border:none;height:1px;background:var(--line);margin:0 max(16px,env(safe-
   <p class="sec-desc">ruptures PELT 算法（惩罚系数 2·ln(n)），对五品牌月度负面率做标准化 L2 分割。虚线为各品牌全期平均负面率基准线。</p>
   <div class="finding-row">
     <div class="finding"><div class="finding-n">0</div><div class="finding-h">显著变点</div><div class="finding-b">五个品牌口碑整体稳定，早期波动来自小样本噪音（n &lt; 100）。</div></div>
-    <div class="finding"><div class="finding-n">67%</div><div class="finding-h">评论为中性</div><div class="finding-b">打卡、问价型内容占多数，口碑监测应侧重“有观点评论”的净情感。</div></div>
+    <div class="finding"><div class="finding-n">67%</div><div class="finding-h">评论为中性</div><div class="finding-b">打卡、问价型内容占多数，口碑监测应侧重"有观点评论"的净情感。</div></div>
     <div class="finding"><div class="finding-n">12 mo</div><div class="finding-h">观测窗口稳定</div><div class="finding-b">各品牌负面率排名相对稳定：蜜雪冰城持续偏高，茉莉奶白与一点点表现较稳健。</div></div>
   </div>
   <div class="brand-row" id="neg-tog" style="margin-top:20px;margin-bottom:12px"></div>
@@ -308,20 +309,81 @@ hr.div{border:none;height:1px;background:var(--line);margin:0 max(16px,env(safe-
 <section class="section reveal" id="s8">
   <p class="sec-label">08 · 方法论敏感性</p>
   <h2 class="sec-title">品牌归属口径敏感性</h2>
-  <p class="sec-desc">同一评论因品牌识别方式不同，口碑结论可出现显著差异。三种口径对比，提示后续模组在比较品牌时保持口径一致。</p>
-  <div class="card"><table class="sens-t" id="sens-t"></table></div>
-  <div class="note-box">
-    <span class="note-ic">⚠</span>
-    <div>以蜜雪冰城为例：“只用文本提到品牌”口径下净情感从 −0.154 急降至 −0.424，幅度 2.75 倍。</div>
+  <p class="sec-desc">同一条文档可通过三种方式被分配给某个品牌——「全量」、「去官方号」、「仅text提及」。不同口径对净情感的影响可达 ±0.1 ~ ±0.4，对跨品牌比较结论有实质影响。</p>
+
+  <!-- FINDING CARDS -->
+  <div class="finding-row" style="margin-bottom:36px">
+    <div class="finding">
+      <div class="finding-n">3</div>
+      <div class="finding-h">口径类型</div>
+      <div class="finding-b">全量 / 去官方号 / 仅text提及，各有不同的"受众声音"代表性</div>
+    </div>
+    <div class="finding">
+      <div class="finding-n" style="color:var(--accent)">+0.402</div>
+      <div class="finding-h">喜茶最大口径跨度</div>
+      <div class="finding-b">「全量→text提及」切换后净情感提升最大；直接提及时正面声音更纯粹</div>
+    </div>
+    <div class="finding">
+      <div class="finding-n" style="color:var(--muted)">+0.095</div>
+      <div class="finding-h">一点点最稳定</div>
+      <div class="finding-b">三种口径下净情感差距最小，口碑在各类内容中表现一致</div>
+    </div>
   </div>
+
+  <!-- 口径对比表 -->
+  <div class="card" style="margin-bottom:28px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+      <span style="font-size:13px;font-weight:600;color:var(--ink)">各品牌三种口径净情感对比</span>
+      <span style="font-size:11px;color:var(--muted)">净情感 = (正面−负面) / 总量 · 括号内为有效文档数</span>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="bench-t" style="min-width:620px">
+      <thead>
+        <tr>
+          <th style="min-width:90px">品牌</th>
+          <th>全量</th>
+          <th>去官方号</th>
+          <th>仅text提及</th>
+          <th>Δ全量→text</th>
+          <th>高点赞（>100）</th>
+        </tr>
+      </thead>
+      <tbody id="sens-t">
+        <tr><td>一点点</td><td>−0.045</td><td>−0.060</td><td>+0.050 <span style="color:var(--muted);font-size:11px">(843)</span></td><td class="vp">+0.095</td><td class="vp">+0.211</td></tr>
+        <tr><td>蜜雪冰城</td><td class="vn">−0.066</td><td class="vn">−0.086</td><td class="vp">+0.138 <span style="color:var(--muted);font-size:11px">(1905)</span></td><td class="vp">+0.204 ↑</td><td class="vp">+0.129</td></tr>
+        <tr style="background:rgba(30,103,73,.05)"><td><strong>喜茶</strong></td><td class="vp">+0.058</td><td class="vp">+0.058 <span style="color:var(--muted);font-size:10px">（无官方帖）</span></td><td class="vp"><strong>+0.460</strong> <span style="color:var(--muted);font-size:11px">(1730)</span></td><td class="vp"><strong>+0.402 ↑</strong></td><td class="vp">+0.316</td></tr>
+        <tr><td>霸王茶姬</td><td class="vn">−0.163</td><td class="vn">−0.163 <span style="color:var(--muted);font-size:10px">（无官方帖）</span></td><td class="vp">+0.185 <span style="font-size:11px">(1302)</span></td><td class="vp">+0.348 ↑</td><td class="vp">+0.420</td></tr>
+        <tr><td>茉莉奶白</td><td class="vp">+0.139</td><td class="vp">+0.132</td><td class="vp">+0.480 <span style="color:var(--muted);font-size:11px">(1132)</span></td><td class="vp">+0.341 ↑</td><td class="vp">+0.516</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 口径对比帖子展示 -->
+  <div style="font-family:'Noto Serif SC',serif;font-size:1.1rem;font-weight:600;color:var(--ink);margin-bottom:6px">口径差异样本对比</div>
+  <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">「官方账号发帖」情感普遍偏正（产品推广/活动），纳入全量后系统性拉高净情感；「仅text提及」来自评论区顺带提及，话题往往非品牌核心，情感分布更杂。</p>
+
+  <!-- mode switcher -->
+  <div style="display:flex;gap:8px;margin-bottom:16px">
+    <button id="mode-official" onclick="setMode('official')"
+      style="padding:5px 14px;border-radius:20px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;font-size:12.5px;cursor:pointer">官方账号发帖</button>
+    <button id="mode-text" onclick="setMode('text')"
+      style="padding:5px 14px;border-radius:20px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font-size:12.5px;cursor:pointer">仅text提及</button>
+  </div>
+
+  <!-- brand selector -->
+  <div class="brand-row" id="err-brand-row" style="margin-bottom:20px"></div>
+
+  <!-- official post cards -->
+  <div id="err-official-list" style="display:grid;gap:12px;margin-bottom:4px"></div>
+  <div id="err-official-empty" style="display:none"></div>
+
+  <!-- text-attr post cards -->
+  <div id="err-text-list" style="display:none;gap:12px;margin-bottom:4px"></div>
+
 </section>
 
 </main>
-
-<footer style="padding:36px max(16px,env(safe-area-inset-left,0px));text-align:center;color:var(--muted);font-size:12px;border-top:1px solid var(--line);background:var(--surface)">
-  <p>模组一：品牌口碑监测与情感引擎 · 数据范围 2025-12 ~ 2026-11 · 67,640 有效文件</p>
-  <p style="margin-top:4px">情感模型：TF-IDF+LR（字符 n-gram，只用奶茶）· macro-F1 0.628 ± 0.034 · 样本 583 条预标注（临时）</p>
-</footer>
 
 <script>
 // ===================== DATA =====================
@@ -331,11 +393,11 @@ const ML=["25/12","26/01","26/02","26/03","26/04","26/05","26/06","26/07","26/08
 const LOW=100;
 
 const MD={
-  "一点点":  [{n:744,pos:148,neu:514,neg:82},{n:826,pos:168,neu:555,neg:103},{n:1084,pos:192,neu:706,neg:186},{n:696,pos:153,neu:413,neg:130},{n:902,pos:196,neu:587,neg:119},{n:675,pos:141,neu:444,neg:90},{n:1206,pos:255,neu:787,neg:164},{n:1273,pos:267,neu:787,neg:219},{n:1615,pos:333,neu:1022,neg:260},{n:1295,pos:267,neu:821,neg:207},{n:2351,pos:450,neu:1625,neg:276},{n:3442,pos:583,neu:2578,neg:281}],
-  "蜜雪冰城": [{n:239,pos:40,neu:151,neg:48},{n:173,pos:13,neu:134,neg:26},{n:442,pos:38,neu:278,neg:126},{n:674,pos:72,neu:431,neg:171},{n:391,pos:46,neu:263,neg:82},{n:760,pos:105,neu:511,neg:144},{n:782,pos:150,neu:491,neg:141},{n:1642,pos:285,neu:994,neg:363},{n:1387,pos:240,neu:887,neg:260},{n:1721,pos:251,neu:1059,neg:411},{n:1790,pos:279,neu:1187,neg:324},{n:3321,pos:424,neu:2342,neg:555}],
-  "喜茶":    [{n:381,pos:52,neu:278,neg:51},{n:554,pos:104,neu:364,neg:86},{n:637,pos:161,neu:374,neg:102},{n:533,pos:143,neu:309,neg:81},{n:320,pos:61,neu:201,neg:58},{n:623,pos:149,neu:357,neg:117},{n:557,pos:112,neu:358,neg:87},{n:561,pos:109,neu:377,neg:75},{n:732,pos:145,neu:455,neg:132},{n:850,pos:164,neu:557,neg:129},{n:2779,pos:463,neu:1942,neg:374},{n:4637,pos:641,neu:3476,neg:520}],
-  "霸王茶姬": [{n:91,pos:5,neu:62,neg:24},{n:19,pos:5,neu:7,neg:7},{n:9,pos:0,neu:5,neg:4},{n:11,pos:4,neu:3,neg:4},{n:29,pos:12,neu:15,neg:2},{n:43,pos:9,neu:21,neg:13},{n:192,pos:32,neu:85,neg:75},{n:357,pos:88,neu:206,neg:63},{n:867,pos:145,neu:556,neg:166},{n:1002,pos:152,neu:649,neg:201},{n:2584,pos:428,neu:1725,neg:431},{n:5822,pos:655,neu:4499,neg:668}],
-  "茉莉奶白": [{n:272,pos:81,neu:157,neg:34},{n:327,pos:109,neu:181,neg:37},{n:428,pos:111,neu:262,neg:55},{n:183,pos:53,neu:102,neg:28},{n:577,pos:166,neu:338,neg:73},{n:494,pos:145,neu:296,neg:53},{n:850,pos:229,neu:478,neg:143},{n:1121,pos:241,neu:750,neg:130},{n:1102,pos:232,neu:694,neg:176},{n:811,pos:212,neu:482,neg:117},{n:1631,pos:333,neu:1050,neg:248},{n:2181,pos:322,neu:1632,neg:227}]
+  "一点点":  [{n:744,pos:162,neu:435,neg:147},{n:826,pos:184,neu:474,neg:168},{n:1084,pos:223,neu:563,neg:298},{n:696,pos:155,neu:347,neg:194},{n:902,pos:224,neu:503,neg:175},{n:675,pos:139,neu:387,neg:149},{n:1206,pos:261,neu:655,neg:290},{n:1273,pos:275,neu:673,neg:325},{n:1615,pos:379,neu:800,neg:436},{n:1295,pos:270,neu:675,neg:350},{n:2351,pos:527,neu:1280,neg:544},{n:3442,pos:646,neu:2105,neg:691}],
+  "蜜雪冰城": [{n:239,pos:52,neu:109,neg:78},{n:173,pos:17,neu:125,neg:31},{n:442,pos:71,neu:261,neg:110},{n:674,pos:110,neu:355,neg:209},{n:391,pos:57,neu:244,neg:90},{n:760,pos:155,neu:432,neg:173},{n:782,pos:194,neu:398,neg:190},{n:1642,pos:396,neu:830,neg:416},{n:1387,pos:306,neu:771,neg:310},{n:1721,pos:357,neu:904,neg:460},{n:1790,pos:372,neu:1033,neg:385},{n:3321,pos:701,neu:1889,neg:731}],
+  "喜茶":    [{n:381,pos:71,neu:218,neg:92},{n:554,pos:164,neu:277,neg:113},{n:637,pos:217,neu:287,neg:133},{n:533,pos:171,neu:239,neg:123},{n:320,pos:76,neu:140,neg:104},{n:623,pos:199,neu:260,neg:164},{n:557,pos:155,neu:251,neg:151},{n:561,pos:135,neu:309,neg:117},{n:732,pos:206,neu:361,neg:165},{n:850,pos:216,neu:455,neg:179},{n:2779,pos:671,neu:1479,neg:629},{n:4637,pos:931,neu:2814,neg:892}],
+  "霸王茶姬": [{n:91,pos:10,neu:40,neg:41},{n:19,pos:4,neu:5,neg:10},{n:9,pos:2,neu:4,neg:3},{n:11,pos:6,neu:2,neg:3},{n:29,pos:13,neu:12,neg:4},{n:43,pos:14,neu:19,neg:10},{n:192,pos:40,neu:62,neg:90},{n:357,pos:92,neu:142,neg:123},{n:867,pos:198,neu:404,neg:265},{n:1002,pos:181,neu:470,neg:351},{n:2584,pos:543,neu:1317,neg:724},{n:5822,pos:1005,neu:3514,neg:1303}],
+  "茉莉奶白": [{n:272,pos:106,neu:103,neg:63},{n:327,pos:135,neu:134,neg:58},{n:428,pos:145,neu:182,neg:101},{n:183,pos:63,neu:77,neg:43},{n:577,pos:214,neu:233,neg:130},{n:494,pos:175,neu:207,neg:112},{n:850,pos:297,neu:334,neg:219},{n:1121,pos:334,neu:547,neg:240},{n:1102,pos:301,neu:528,neg:273},{n:811,pos:270,neu:376,neg:165},{n:1631,pos:465,neu:728,neg:438},{n:2181,pos:534,neu:1192,neg:455}]
 };
 const ASPECTS=["口味","价格","健康","包装","服务","门店","营销","品牌","其他"];
 const AN={
@@ -346,20 +408,270 @@ const AN={
   "茉莉奶白": {口味:[3644,0.234,0.114,true],价格:[463,-0.147,-0.064,true],健康:[422,-0.246,-0.095,true],包装:[377,0.18,0.178,false],服务:[187,-0.112,-0.186,false],门店:[301,-0.023,-0.037,false],营销:[516,0.052,0.014,false],品牌:[265,-0.362,-0.481,false],其他:[17,-0.353,-0.364,false]}
 };
 const SENS=[
-  {b:"一点点",all:0.197,no:0.158,txt:0.322},
-  {b:"蜜雪冰城",all:-0.154,no:-0.161,txt:-0.424},
-  {b:"喜茶",all:0.120,no:0.120,txt:0.289},
-  {b:"霸王茶姬",all:-0.039,no:-0.039,txt:-0.137},
-  {b:"茉莉奶白",all:0.257,no:0.251,txt:0.337}
+  {b:"一点点",all:-0.045,no:-0.060,txt:0.050},
+  {b:"蜜雪冰城",all:-0.066,no:-0.086,txt:0.138},
+  {b:"喜茶",all:0.058,no:0.058,txt:0.460},
+  {b:"霸王茶姬",all:-0.163,no:-0.163,txt:0.185},
+  {b:"茉莉奶白",all:0.139,no:0.132,txt:0.480}
 ];
+// ===================== S8 OFFICIAL POST EXAMPLES =====================
+const ERR_EX={
+  "一点点":{text_posts:[
+    {text:"一点点我不要成为你利润上的一点点了",sent:"neu",likes:20000,type:"comment"},
+    {text:"一点点里面喝到的……这踏马到底是啥啊，那天喝一点点的蔓越莓奶绿，加了波霸椰果，喝到最后才发现底下有这东西，我一开始以为是塑料，结果戳了一会感觉不太像……问题是现在是什么好像已经不重要了我已经全喝完了",sent:"neg",likes:17000,type:"note"},
+    {text:"一点点 异物 喝到一半想搅拌一下椰果，一整杯都是白色的没有其它小料，然后发现有个东西黑黑的，撩起来看不明白这是什么，我该怎么维权",sent:"neu",likes:16000,type:"note"},
+    {text:"虽然我知道还是有很多人捂着耳朵继续喝，但楼下的一点点相比以前挤满外卖员的门店，现在可谓是门可罗雀，上述改变就是我们退出点门反抗取得的成果呀",sent:"neu",likes:7609,type:"comment"},
+    {text:"嘻嘻 不嘻嘻 避雷！！一点点mini杯不要放在影院杯托里——抠了好久",sent:"neu",likes:2879,type:"note"}
+  ],official:[
+    {text:"亿点甜蜜！送一台三星Galaxy Z Fold8 拿大结果啦！三星官网携手1点点，一起派送生日礼啦！共庆三星电子57周年……奖品名称：三星Galaxy Z Fold8，获奖名单公示中！",sent:"neu",likes:10000,comments:[]},
+    {text:"请你喝立冬的第一杯奶茶 立冬仪式感到位！点子请你喝奶茶，立冬第一杯就喝米麻薯草莓奶绿！糯叽叽的金银米麻薯，邂逅清甜鲜活的草莓果香，颜值与口感双双在线，一口软糯香甜！",sent:"pos",likes:4140,comments:[
+      {text:"最幸福的事从初中爱一点点到工作！真人出镜不敷衍",likes:1},
+      {text:"蹲蹲蹲超爱点点",likes:1},
+      {text:"冬天最幸福的是盖着暖暖的被子不用起床",likes:1}
+    ]},
+    {text:"米麻薯草莓奶绿，惊艳到我了！米妃回宫！严肃品鉴中……太好喝了太好喝了，永远的白月光，震撼美味，毋庸置疑。一口喝到草莓果香，米麻薯糯叽叽的咀嚼感，清爽不厚重（常驻哦～）",sent:"pos",likes:3522,comments:[
+      {text:"+ + 11.19 揪 10 宝🧋",likes:143},
+      {text:"麻薯我的爱 软糯糯 吧唧吧唧 真的很好吃！糯叽叽的 特别适合冬天 希望好运降临!",likes:1},
+      {text:"抽我抽我",likes:1},
+      {text:"超级好喝 颜值也很高 大馋丫头申请出战 举爪举爪",likes:1}
+    ]},
+    {text:"交换今日奶茶，安排！冬天是很容易感知幸福的季节～交换今日奶茶，这个冬天你喝什么？我喝 实在貌美又好喝！揪10宝 11.18开哦",sent:"neu",likes:2795,comments:[
+      {text:"+ + 11.18 揪 10 宝🧋",likes:148},
+      {text:"草莓A2牛乳！！！！！！！！",likes:2},
+      {text:"许愿米麻薯！！",likes:1}
+    ]},
+    {text:"1点点新疆乌鲁木齐双店齐开敬请期待！点门人注意！本官带来一则重磅消息：我们真的来拉！！ ①1点点经开万达店 ②1点点CCMALL店，双店同步开业，乌鲁木齐见！",sent:"neu",likes:2406,comments:[]},
+    {text:"晒出你喝过的米麻薯草莓奶绿，揪10宝！属于冬日的温暖治愈来啦～清甜浓郁的草莓果香！糯叽叽的金银米麻薯，一口幸福感直接拉满！冬天的第一杯奶茶就喝它！",sent:"neu",likes:2325,comments:[
+      {text:"11.13日开",likes:23},
+      {text:"超级好喝",likes:1},
+      {text:"陪我度过四级的一杯（对面是我朋友也在喝这个哈哈哈）",likes:0},
+      {text:"我要喝我要喝！官方请宠我",likes:0}
+    ]}
+  ]},
+  "蜜雪冰城":{text_posts:[
+    {text:"怎么都在骂博主，我点的蜜雪圣代就是会给很多冰块呀",sent:"neu",likes:21000,type:"comment"},
+    {text:"说实话我觉得现在蜜雪这个甜筒真的化的巨快，晚上买的，天气微凉可以穿外套，买了两三分钟就化",sent:"neu",likes:17000,type:"comment"},
+    {text:"虽然我从来没有在蜜雪工作过，但是每次去取奶茶都看见店里的员工忙到飞起，而且工资还挺低的，我觉得这种企业不把员工当人就很难评",sent:"neg",likes:11000,type:"comment"},
+    {text:"蜜雪怎么现在都是中杯了，价格也是八九块，变相涨价了感觉",sent:"neg",likes:9083,type:"comment"},
+    {text:"蜜雪冰城一直态度都不好，但是网友对它格外包容，但凡有人在网上吐槽，都会有网友站出来说「它都不嫌我穷，我还挑啥」",sent:"neu",likes:5124,type:"comment"}
+  ],official:[
+    {text:"这些地方的蜜粉注意 樱桃新品即将上市！北京、天津、河北，黑龙江、吉林、辽宁，内蒙古、山西、山东——这9个地方的蜜粉儿注意！多肉大樱桃、大樱桃酸奶新品快来咯~ 大的就是甜！果肉满满，快来打卡！",sent:"neu",likes:3580,comments:[
+      {text:"小雪你忘本你老家呢！",likes:639},
+      {text:"不是全国就不用发出来了",likes:284},
+      {text:"想问问有没有可能有山楂的饮品",likes:35},
+      {text:"可以出一点大杯的饮品吗？",likes:20},
+      {text:"北方人表示爽哉，之前白桃系列就是东北限定",likes:13}
+    ]},
+    {text:"来自雪王的生日邀请函 To 雪王的好朋友们：11月22日雪王的生日就要到啦🎉 真诚滴邀请大伙儿来一起狂欢！雪王准备了礼物等着你喔～",sent:"neu",likes:1423,comments:[
+      {text:"先放个雪王百变日常6盲盒～",likes:67},
+      {text:"雪王！22年入坑以来每年都参加你的生日",likes:22},
+      {text:"我也是11.22生日",likes:5},
+      {text:"去你老家找你吗小雪",likes:3},
+      {text:"雪王生日快乐",likes:2}
+    ]},
+    {text:"蜜雪冰城芋泥新品上市啦！厚道芋泥，本色出演。芋泥+奶麻薯双料惊喜回归！一杯Get双重口感，芋泥麻薯脑袋快来喝～",sent:"neu",likes:1291,comments:[
+      {text:"芋泥新品全国陆续上新中，留下ip雪王帮你催催上新",likes:46},
+      {text:"芋泥好暖椰呢 蜜雪冰城",likes:22},
+      {text:"芋泥好暖椰呢！！！我那么大一杯芋泥好暖椰呢！！！！",likes:8},
+      {text:"厚芋泥奶茶还会上吗",likes:5},
+      {text:"已严肃品尝，巨好喝，加糖不加糖都好喝",likes:4}
+    ]},
+    {text:"比冬天先来的是雪王的芋泥奶麻薯！叮～您收到了雪王的暖心问候，天气转凉，冷空气正在悄悄来临。比冬天先来的，是一杯暖乎乎的芋泥新品，奶茶在手，天冷不抖！",sent:"neu",likes:359,comments:[]},
+    {text:"雪王快过生日啦！晒晒小票上的生日祝福🎂 11月22日雪王生日在即！蜜雪冰城小票上藏着生日彩蛋喔！即日起到11月22日，晒出小票上的生日祝福，带话题发布笔记，雪王将带着周边惊喜送上～",sent:"neu",likes:303,comments:[]}
+  ]},
+  "喜茶":{official:[],text_posts:[
+    {text:"你觉得脏的话可不可以让这家店开到我家门口来 我不嫌脏 我家门口没有喜茶并且有两家我常去的喜茶不干了我老难过了",sent:"pos",likes:2697,type:"comment"},
+    {text:"我们这里的喜茶味道就给人一种「浓郁」的感觉，就好像材料不要钱一样猛塞；但奈雪就很「寡淡」，好像只放了八成料然后剩下的用水兑满……不是说奈雪兑水，而是形容口感的差异",sent:"neg",likes:1334,type:"comment"},
+    {text:"多刷小红书，我喜欢喝喜茶，所以小红书会给我推喜茶相关的帖子，每次有买一送一我都能刷到推送",sent:"neu",likes:967,type:"comment"},
+    {text:"我发现小红书不能吐槽喜茶，一吐槽就会有一堆喜茶粉来骂你，我自己都每天点，也有时候忍不住吐槽下，一吐槽就被骂，还会上升到为难打工人",sent:"neu",likes:874,type:"comment"},
+    {text:"我觉得应该是当天的，可能比较忙当天然后糖凝固了，喜茶卫生标准应该每天是每天下班前洗器具的",sent:"neu",likes:685,type:"comment"}
+  ]},
+  "霸王茶姬":{official:[],text_posts:[
+    {text:"店里真的很忙，店员都在做，排队的时候听到两个店员吵起来了，大概就是一个说「你来帮我备一下料」另一个说「我也有自己活要做」，给我吓得大气不敢喘一下。霸王茶姬买一送一没点，这个点了，因为我真的喜欢芒果，真的很好喝",sent:"neg",likes:9530,type:"comment"},
+    {text:"不是的，霸王茶姬是真的浓度比其他店高",sent:"neg",likes:1326,type:"comment"},
+    {text:"白雾红尘吧，我是白雾红尘激推，可以说是霸王茶姬最好喝的品",sent:"pos",likes:1077,type:"comment"},
+    {text:"自己泡的茶真的很难比霸王茶姬浓，茶姬是浓缩茶汤",sent:"neu",likes:1003,type:"comment"},
+    {text:"这是商家该解决的问题既然上架就要保证到顾客手上是能吃的啊，霸王茶姬雪顶系列就是不上架外卖因为他们保证不了不会化",sent:"neu",likes:806,type:"comment"}
+  ]},
+  "茉莉奶白":{text_posts:[
+    {text:"没有添加剂啊，我就在茉莉奶白上班，原料什么的都很贵啊",sent:"neu",likes:411,type:"comment"},
+    {text:"你们都涨价了，昨天还是4.9无配送费，今天就变成6.9还要收配送了，放心明天开始你们茉莉奶白应该就没这么多单了",sent:"neu",likes:360,type:"comment"},
+    {text:"ok安溪人会号召全村人喝茉莉奶白",sent:"neu",likes:356,type:"comment"},
+    {text:"茉莉奶白最好喝，感觉好像大家都推别的，但是茉莉奶白就是最好喝",sent:"pos",likes:198,type:"comment"},
+    {text:"天呐我觉得超好喝，茉莉奶白的抹茶系列是我最爱的抹茶",sent:"pos",likes:121,type:"comment"}
+  ],official:[
+    {text:"寻香安溪，春茶观音。四月的安溪，春茶正忙，这里的采茶阿姨们每天都在茶园里低头、拨叶、掐尖、入筐——动作干脆利落，身边挂着的竹篓被鲜叶填满。安溪的采茶工多是当地阿姨，一辈子和闽南的土地打交道。",sent:"neu",likes:3342,comments:[
+      {text:"感谢大家的关注。此前我们实地走访了所合作的安溪茶厂，了解到采茶女工们的实际生活及现状后，我们已第一时间采买相关物资，预计五一后会送到她们手中。后续我们也会持续更新行动进展，接受大家监督。",likes:486},
+      {text:"ok安溪人会号召全村人喝茉莉奶白",likes:356},
+      {text:"希望阿姨们的待遇也能好一点，不要像之前一些媒体报道的那种居住环境和饮食了",likes:110},
+      {text:"安溪人看到这个必须狠狠点一杯",likes:53}
+    ]},
+    {text:"解构，这杯抹。基于经典抹茶白兰，探讨东方之味里更多摩登之形的可能。依然是白兰花香茶底，杯中一抹，更浓了。全新两重牛乳，独特自研风味，黑糖风味珍珠，柔软以待冬日。邀你解锁新的香气与口感。",sent:"pos",likes:2076,comments:[
+      {text:"你更喜欢哪一杯？请10位朋友",likes:66},
+      {text:"直接写半杯冰得了",likes:32},
+      {text:"第一款那个冰量你家认真的吗，本来杯子就不大，你倒半杯子冰，而且现在已经冬天了，各家都上热饮了，你家上新都是冰的",likes:12},
+      {text:"刚点了第一杯 等我反馈",likes:9}
+    ]},
+    {text:"新品｜漂亮水·葡萄系列。全新葡萄茶特调，漳州白芽奇兰与潮州凤凰单丛复配茶底，入口蜜甜，中有兰骨，尾伴清幽。葡萄馥郁清香在茶韵中融合舒展——奇兰奶霜葡萄 · NEW，邀你尝鲜。",sent:"pos",likes:1635,comments:[
+      {text:"一定要赢啊！不能输！",likes:101},
+      {text:"说出你爱的那杯，10位宝喝",likes:41},
+      {text:"力挺茉莉奶白",likes:30},
+      {text:"你不要怂，我现在就点一杯",likes:9},
+      {text:"排队喝到热门饮料！打卡和味道都很绝妙！好想喝奇兰奶霜葡萄啊啊",likes:4}
+    ]},
+    {text:"感谢大家的关注。此前我们实地走访了所合作的安溪茶厂，了解到采茶女工们的实际生活及现状后，我们已第一时间采买相关物资，预计五一后会送到她们手中。后续我们也会持续更新行动进展，接受大家监督。",sent:"neu",likes:486,comments:[]},
+    {text:"ok安溪人会号召全村人喝茉莉奶白",sent:"neu",likes:356,comments:[]}
+  ]}
+};
+
+// ===================== S8 UI =====================
+(function(){
+  const SENT_LABEL={pos:"正面",neg:"负面",neu:"中性"};
+  const SENT_CLS={pos:"vp",neg:"vn",neu:""};
+
+  let curBrand="蜜雪冰城";
+  let curMode="official";
+
+  function commentItem(c){
+    return `<div style="display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)">
+      <div style="flex:1;font-size:12.5px;color:var(--ink);line-height:1.6">${c.text}</div>
+      ${c.likes>0?`<span style="font-size:11px;color:var(--muted);white-space:nowrap;padding-top:2px">👍 ${c.likes}</span>`:""}
+    </div>`;
+  }
+
+  function postCard(item, brand){
+    const sc=SENT_CLS[item.sent]||"";
+    const bc=BC[brand]||"#aaa";
+    const coms=item.comments||[];
+    const comBlock=coms.length?`
+      <div style="border-top:1px solid var(--line);margin-top:2px;padding-top:10px">
+        <button onclick="var d=this.nextElementSibling;var open=d.style.display!=='none';d.style.display=open?'none':'block';this.innerHTML=open?'💬 展开评论 (${coms.length})':'💬 收起评论'"
+          style="background:none;border:none;cursor:pointer;font-size:12px;color:var(--muted);padding:0;display:flex;align-items:center;gap:4px">
+          💬 展开评论 (${coms.length})
+        </button>
+        <div style="display:none;margin-top:6px">
+          ${coms.map(commentItem).join("")}
+        </div>
+      </div>`:"";
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card);display:grid;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="background:${bc};color:#fff;border-radius:20px;padding:2px 10px;font-size:11.5px;font-weight:600">${brand}</span>
+        <span class="badge" style="background:var(--gold-bg);color:var(--gold)">官方账号</span>
+        <span class="badge ${sc}" style="font-size:11px">${SENT_LABEL[item.sent]}</span>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted)">👍 ${item.likes.toLocaleString()}</span>
+      </div>
+      <div style="font-size:13px;color:var(--ink);line-height:1.65">${item.text}</div>
+      ${comBlock}
+    </div>`;
+  }
+
+  function textPostCard(item, brand){
+    const sc=SENT_CLS[item.sent]||"";
+    const bc=BC[brand]||"#aaa";
+    const typeLabel=item.type==="note"?"笔记":"评论";
+    return `<div style="border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card);display:grid;gap:10px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="background:${bc};color:#fff;border-radius:20px;padding:2px 10px;font-size:11.5px;font-weight:600">${brand}</span>
+        <span class="badge" style="background:rgba(0,0,0,.06);color:var(--muted)">仅text提及 · ${typeLabel}</span>
+        <span class="badge ${sc}" style="font-size:11px">${SENT_LABEL[item.sent]}</span>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted)">👍 ${item.likes.toLocaleString()}</span>
+      </div>
+      <div style="font-size:13px;color:var(--ink);line-height:1.65">${item.text}</div>
+    </div>`;
+  }
+
+  function setMode(mode){
+    curMode=mode;
+    const btnOff=document.getElementById('mode-official');
+    const btnTxt=document.getElementById('mode-text');
+    if(btnOff&&btnTxt){
+      const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#1e6749';
+      if(mode==='official'){
+        btnOff.style.cssText='padding:5px 14px;border-radius:20px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;font-size:12.5px;cursor:pointer';
+        btnTxt.style.cssText='padding:5px 14px;border-radius:20px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font-size:12.5px;cursor:pointer';
+      } else {
+        btnTxt.style.cssText='padding:5px 14px;border-radius:20px;border:1.5px solid var(--accent);background:var(--accent);color:#fff;font-size:12.5px;cursor:pointer';
+        btnOff.style.cssText='padding:5px 14px;border-radius:20px;border:1.5px solid var(--line);background:transparent;color:var(--muted);font-size:12.5px;cursor:pointer';
+      }
+    }
+    renderExamples(curBrand);
+  }
+
+  function renderExamples(brand){
+    const d=ERR_EX[brand];
+    const offList=document.getElementById('err-official-list');
+    const offEmpty=document.getElementById('err-official-empty');
+    const txtList=document.getElementById('err-text-list');
+    if(!offList) return;
+
+    if(curMode==='official'){
+      txtList&&(txtList.style.display='none');
+      const off=(d&&d.official)||[];
+      if(off.length===0){
+        offList.style.display='none';
+        offEmpty.style.display='block';
+        offEmpty.innerHTML=`<div style="border:1px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--muted);font-size:13px">
+          <div style="font-size:1.5rem;margin-bottom:8px">📭</div>
+          <strong>${brand}</strong> 官方账号发帖在本数据集中未捕获
+          <div style="font-size:11.5px;margin-top:6px">（可能原因：${brand==="喜茶"?"平台算法未推送官方号帖子至采集范围":"is_official 标注疑有误，待核查"}）</div>
+        </div>`;
+      } else {
+        offList.style.display='grid';
+        offEmpty.style.display='none';
+        offList.innerHTML=off.map(item=>postCard(item,brand)).join('');
+      }
+    } else {
+      offList.style.display='none';
+      offEmpty.style.display='none';
+      const txts=(d&&d.text_posts)||[];
+      if(txtList){
+        txtList.style.display='grid';
+        txtList.innerHTML=txts.length
+          ? txts.map(item=>textPostCard(item,brand)).join('')
+          : `<div style="border:1px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--muted);font-size:13px">该品牌暂无仅text提及样本</div>`;
+      }
+    }
+  }
+
+  function buildBrandRow(){
+    const row=document.getElementById('err-brand-row');
+    if(!row) return;
+    BRANDS.forEach(b=>{
+      const btn=document.createElement('button');
+      btn.className='b-btn'+(b===curBrand?' on':'');
+      btn.textContent=b;
+      btn.style.setProperty('--bc',BC[b]);
+      if(b===curBrand){btn.style.background=BC[b];btn.style.color='#fff';btn.style.borderColor=BC[b];}
+      btn.onclick=()=>{
+        curBrand=b;
+        row.querySelectorAll('.b-btn').forEach(x=>{
+          x.classList.remove('on');
+          x.style.background='';x.style.color='';x.style.borderColor='';
+        });
+        btn.classList.add('on');
+        btn.style.background=BC[b];btn.style.color='#fff';btn.style.borderColor=BC[b];
+        renderExamples(b);
+      };
+      row.appendChild(btn);
+    });
+    renderExamples(curBrand);
+  }
+
+  window.setMode=setMode;
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',buildBrandRow);
+  } else {
+    buildBrandRow();
+  }
+})();
+
 const BENCH=[
-  {m:"TF-IDF+LR（只用奶茶）",f1:0.628,std:0.034,acc:0.738,asp:null,note:"主模型",best:true,prove:"字符 n-gram 在小奶茶样本上最优"},
-  {m:"词典＋方面词",f1:0.588,std:null,acc:0.683,asp:0.616,note:"方面最佳",best:false,prove:"规则法的上限；方面检测 F1 最高"},
-  {m:"TF-IDF+LR（ASAP+奶茶）",f1:0.533,std:null,acc:0.729,asp:null,note:"迁移反降",best:false,prove:"大众点评数据迁移奶茶反而降分"},
-  {m:"SnowNLP（0.4/0.6）",f1:0.317,std:null,acc:0.316,asp:null,note:"通用工具",best:false,prove:"通用工具不够用；几乎不判中性"},
-  {m:"多数类（全猜中性）",f1:0.271,std:null,acc:0.684,asp:null,note:"下界",best:false,prove:"基准线：全猜中性"},
-  {m:"BERT（只用奶茶）",f1:0.677,std:0.108,acc:0.786,asp:null,note:"高波动",best:false,prove:"MPS 实测；小数据导致 fold 间方差大（0.49–0.80）"},
-  {m:"BERT（ASAP→奶茶微调）",f1:0.723,std:0.075,acc:0.787,asp:null,note:"F1 最高",best:false,prove:"迁移有效；波动低于纯奶茶 BERT（0.075 vs 0.108）"}
+  {m:"TF-IDF+LR（只用奶茶）",f1:0.623,std:0.031,acc:0.645,asp:null,note:"主模型",best:true,prove:"1500 条人工标注训练；稳定性最佳（std 0.031），推论无需 GPU"},
+  {m:"BERT（只用奶茶）",f1:0.654,std:0.045,acc:0.672,asp:null,note:"方差大",best:false,prove:"MPS 本地实测（1500 条人工标注）；F1 略高但 fold 波动大（0.61–0.74，std 0.045 vs 0.031）"},
+  {m:"词典＋方面词",f1:0.580,std:0.026,acc:0.627,asp:0.683,note:"方面最佳",best:false,prove:"方面检测 F1 最高（0.683），无监督规则；情感 F1 低于主模型"},
+  {m:"TF-IDF+LR（ASAP+奶茶）",f1:0.576,std:0.011,acc:0.627,asp:null,note:"迁移反降",best:false,prove:"加入餐厅评论后 F1 反降（0.623→0.576）；餐饮与奶茶场景差异大"},
+  {m:"SnowNLP（0.4/0.6）",f1:0.360,std:0.036,acc:0.367,asp:null,note:"通用工具",best:false,prove:"通用情感工具；几乎不识别中性"},
+  {m:"多数类（全猜中性）",f1:0.221,std:null,acc:0.497,asp:null,note:"下界",best:false,prove:"基准线：全猜中性，准确率虚高"}
 ];
 // Word cloud data from actual jieba segmentation of 20k comments
 const WC_RAW=[
@@ -504,11 +816,11 @@ window.addEventListener('error',e=>{
   BENCH.forEach(r=>{
     const tr=document.createElement('tr');if(r.best)tr.className='best';
     const pct=r.f1===null
-      ?`<div class="bar-wrap"><div class="bar-bg" style="opacity:.3"><div class="bar-fg" style="width:0%"></div></div><span style="font-size:12px;color:var(--muted)">待补</span></div>`
+      ?`<div class="bar-wrap"><div class="bar-bg" style="opacity:.3"><div class="bar-fg" style="width:0%"></div></div><span style="font-size:12px;color:var(--muted)">—</span></div>`
       :`<div class="bar-wrap"><div class="bar-bg"><div class="bar-fg" style="width:${r.f1*100}%"></div></div><span style="font-size:12px">${r.f1.toFixed(3)}${r.std?` ±${r.std.toFixed(3)}`:''}</span></div>`;
-    const acc=r.acc===null?'<span style="color:var(--muted)">待补</span>':`${r.acc.toFixed(3)}`;
+    const acc=r.acc===null?'<span style="color:var(--muted)">—</span>':`${r.acc.toFixed(3)}`;
     const asp=r.asp===null?'—':`${r.asp.toFixed(3)}`;
-    const noteClass=r.best?'b-best':r.note.includes('待')?'b-pend':'b-note';
+    const noteClass=r.best?'b-best':r.note.includes('跳')||r.note.includes('待')?'b-pend':'b-note';
     tr.innerHTML=`<td><strong style="color:${r.best?'var(--accent)':'var(--ink)'}">${r.m}</strong></td>
       <td style="min-width:160px">${pct}</td><td>${acc}</td><td>${asp}</td>
       <td><span class="badge ${noteClass}">${r.note}</span></td>
@@ -711,7 +1023,7 @@ window.addEventListener('error',e=>{
       const p=placed[i];
       if(mx>=p.x&&mx<=p.x+p.w&&my>=p.y&&my<=p.y+p.h){
         const wd=words[i];
-        alert(`“${wd.w}”\\n频次：${wd.c.toLocaleString()} 次\\n方面：${wd.a}`);
+        alert(`"${wd.w}"\\n频次：${wd.c.toLocaleString()} 次\\n方面：${wd.a}`);
         break;
       }
     }
@@ -861,11 +1173,5 @@ window.addEventListener('error',e=>{
 })();
 
 // ===================== SENSITIVITY TABLE =====================
-(()=>{
-  const t=document.getElementById('sens-t');
-  const fv=v=>`<span class="${v>=0?'vp':'vn'}">${v>=0?'+':''}${v.toFixed(3)}</span>`;
-  t.innerHTML=`<thead><tr><th>品牌</th><th>全部文件</th><th>去掉官方号</th><th>只用文本提到品牌的</th></tr></thead><tbody>${
-    SENS.map(r=>`<tr><td style="font-weight:600;color:${BC[r.b]}">${r.b}</td><td>${fv(r.all)}</td><td>${fv(r.no)}</td><td>${fv(r.txt)}</td></tr>`).join('')
-  }</tbody>`;
-})();
+// (table now rendered as static HTML in s8 section)
 </script>
