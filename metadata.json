@@ -1,0 +1,8 @@
+{
+  "name": "新茶饮舆情看板",
+  "description": "新茶饮品牌舆情监测与竞品洞察系统：整合口碑总览、竞品对比、需求洞察、营销分析与一键决策报告。",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
